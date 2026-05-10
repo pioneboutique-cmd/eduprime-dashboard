@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduPrime — Tuition Centre Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --coral:#FF6B6B;--coral-light:#FFE8E8;
+    --teal:#00C9A7;--teal-light:#D6FFF6;
+    --sun:#FFD93D;--sun-light:#FFFBE6;
+    --sky:#4DABF7;--sky-light:#E7F5FF;
+    --lavender:#9775FA;--lavender-light:#F3EDFF;
+    --orange:#FF922B;--orange-light:#FFF4E6;
+    --mint:#51CF66;--mint-light:#EBFBEE;
+    --pink:#F783AC;--pink-light:#FFF0F6;
+    /* legacy aliases so old inline styles still work */
+    --amber:#FF922B;--amber-light:#FFF4E6;
+    --emerald:#51CF66;--emerald-light:#EBFBEE;
+    --indigo:#FF6B6B;--indigo-light:#FFE8E8;
+    --rose:#FF6B6B;--rose-light:#FFE8E8;
+    --purple:#9775FA;--purple-light:#F3EDFF;
+    --text:#3D3D3D;--muted:#888;--border:#F0E6D3;
+    --bg:#FFF8F0;--white:#FFFFFF;
+    --card-shadow:0 4px 16px rgba(255,107,107,0.08);
+    --sidebar-w:240px;--header-h:68px;
+  }
+  body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;min-height:100vh;background-image:radial-gradient(circle at 10% 20%,rgba(255,217,61,.12) 0%,transparent 40%),radial-gradient(circle at 90% 80%,rgba(0,201,167,.1) 0%,transparent 40%)}
+  h1,h2,h3,h4{font-family:'Nunito',sans-serif;font-weight:800}
+
+  /* HEADER */
+  .header{height:var(--header-h);background:linear-gradient(135deg,#FF6B6B 0%,#FF922B 100%);display:flex;align-items:center;padding:0 24px;gap:24px;position:fixed;top:0;left:0;right:0;z-index:100;border-bottom:3px solid rgba(255,255,255,.2)}
+  .logo{display:flex;align-items:center;gap:10px;color:#fff;font-family:'Nunito',sans-serif;font-size:1.25rem;font-weight:900;min-width:calc(var(--sidebar-w) - 24px)}
+  .logo-dot{font-size:22px;line-height:1}
+  .role-tabs{display:flex;gap:6px;flex:1}
+  .role-tab{padding:8px 16px;border-radius:24px;border:2px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.15);color:rgba(255,255,255,.85);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px}
+  .role-tab:hover{background:rgba(255,255,255,.3);border-color:rgba(255,255,255,.6);color:#fff}
+  .role-tab.active{background:#fff;border-color:#fff;color:var(--coral);font-weight:800}
+  .role-tab i{font-size:15px}
+  .header-right{display:flex;align-items:center;gap:12px}
+  .avatar{width:38px;height:38px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-family:'Nunito',sans-serif;font-weight:800;font-size:12px;color:var(--coral);border:2px solid rgba(255,255,255,.6)}
+
+  /* LAYOUT */
+  .layout{display:flex;padding-top:var(--header-h);min-height:100vh}
+
+  /* SIDEBAR */
+  .sidebar{width:var(--sidebar-w);background:var(--white);border-right:2px dashed var(--border);position:fixed;top:var(--header-h);bottom:0;overflow-y:auto;padding:20px 12px}
+  .nav-section{margin-bottom:20px}
+  .nav-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:#ccc;padding:0 10px;margin-bottom:8px}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;color:var(--muted);font-size:14px;font-weight:700;cursor:pointer;transition:all .18s;margin-bottom:3px}
+  .nav-item:hover{background:var(--sun-light);color:var(--orange);transform:translateX(3px)}
+  .nav-item.active{background:linear-gradient(135deg,var(--coral-light),var(--orange-light));color:var(--coral);font-weight:800;border-left:3px solid var(--coral)}
+  .nav-item i{font-size:18px}
+  .nav-badge{margin-left:auto;background:var(--coral);color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:10px}
+
+  /* MAIN */
+  .main{margin-left:var(--sidebar-w);flex:1;padding:28px 32px}
+  .page{display:none}
+  .page.active{display:block}
+
+  /* PAGE HEADER */
+  .page-header{margin-bottom:28px;padding:20px 24px;background:var(--white);border-radius:20px;border:2px solid var(--border);box-shadow:var(--card-shadow)}
+  .page-header h2{font-size:1.6rem;color:var(--coral)}
+  .page-header p{color:var(--muted);font-size:14px;margin-top:4px;font-weight:600}
+
+  /* STAT CARDS */
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px}
+  .stat-card{background:var(--white);border:2px solid var(--border);border-radius:20px;padding:18px 20px;box-shadow:var(--card-shadow);transition:transform .2s}
+  .stat-card:hover{transform:translateY(-3px)}
+  .stat-label{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+  .stat-label i{font-size:16px}
+  .stat-value{font-family:'Nunito',sans-serif;font-size:2.1rem;font-weight:900;color:var(--coral);line-height:1}
+  .stat-sub{font-size:12px;color:var(--muted);margin-top:6px;font-weight:600}
+  .stat-card.amber .stat-value{color:var(--orange)}
+  .stat-card.amber{border-color:#FFD8B0;background:linear-gradient(145deg,#fff,var(--orange-light))}
+  .stat-card.emerald .stat-value{color:var(--mint)}
+  .stat-card.emerald{border-color:#B5EFC0;background:linear-gradient(145deg,#fff,var(--mint-light))}
+  .stat-card.rose .stat-value{color:var(--coral)}
+  .stat-card.rose{border-color:#FFB8B8;background:linear-gradient(145deg,#fff,var(--coral-light))}
+  .stat-card.sky .stat-value{color:var(--sky)}
+  .stat-card.sky{border-color:#B5DAFF;background:linear-gradient(145deg,#fff,var(--sky-light))}
+  .stat-card.purple .stat-value{color:var(--lavender)}
+  .stat-card.purple{border-color:#CDB8FF;background:linear-gradient(145deg,#fff,var(--lavender-light))}
+
+  /* CONTENT GRID */
+  .content-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .content-grid.cols-3{grid-template-columns:2fr 1fr}
+  .col-full{grid-column:1/-1}
+
+  /* CARD */
+  .card{background:var(--white);border:2px solid var(--border);border-radius:20px;padding:20px;box-shadow:var(--card-shadow)}
+  .card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .card-title{font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;color:var(--text)}
+  .card-action{font-size:12px;color:var(--sky);cursor:pointer;font-weight:700}
+
+  /* TABLE */
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;padding:9px 12px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-bottom:2px dashed var(--border);background:#FFF8F0}
+  td{padding:10px 12px;border-bottom:1px dashed #F5EDE0;color:var(--text);font-weight:600}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:#FFFAF5}
+
+  /* BADGE */
+  .badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;padding:4px 11px;border-radius:20px}
+  .badge.green{background:var(--mint-light);color:#2B8A3E}
+  .badge.amber{background:var(--sun-light);color:#E67700}
+  .badge.red{background:var(--coral-light);color:#C92A2A}
+  .badge.blue{background:var(--sky-light);color:#1971C2}
+  .badge.purple{background:var(--lavender-light);color:#6741D9}
+  .badge.gray{background:#F5F0EB;color:#888}
+
+  /* RANKING LIST */
+  .rank-item{display:flex;align-items:center;gap:14px;padding:10px 8px;border-bottom:1px dashed #F0E6D3;border-radius:12px}
+  .rank-item:last-child{border-bottom:none}
+  .rank-num{font-family:'Nunito',sans-serif;font-weight:900;font-size:18px;min-width:32px;text-align:center}
+  .rank-1{color:#FFD93D}
+  .rank-2{color:#9CA3AF}
+  .rank-3{color:#FF922B}
+  .rank-other{color:#D1D5DB;font-size:14px}
+  .rank-medal{font-size:22px}
+  .rank-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Nunito',sans-serif;font-weight:900;font-size:12px;flex-shrink:0;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+  .rank-info{flex:1}
+  .rank-name{font-weight:800;font-size:14px}
+  .rank-sub{font-size:12px;color:var(--muted);font-weight:600}
+  .rank-score{font-family:'Nunito',sans-serif;font-weight:900;font-size:16px;color:var(--coral)}
+  .rank-bar-wrap{width:80px;height:7px;background:#F5EDE0;border-radius:4px;margin-top:4px}
+  .rank-bar{height:7px;border-radius:4px}
+
+  /* PROGRESS BAR */
+  .progress-wrap{margin-bottom:14px}
+  .progress-label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;font-weight:700}
+  .progress-track{height:10px;background:#F5EDE0;border-radius:6px;overflow:hidden}
+  .progress-fill{height:100%;border-radius:6px;transition:width .6s ease}
+
+  /* ASSIGNMENT ITEM */
+  .assign-item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px dashed #F0E6D3}
+  .assign-item:last-child{border-bottom:none}
+  .assign-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+  .assign-info{flex:1}
+  .assign-title{font-weight:800;font-size:13px}
+  .assign-sub{font-size:12px;color:var(--muted);margin-top:2px;font-weight:600}
+  .assign-grade{font-family:'Nunito',sans-serif;font-weight:900;font-size:15px}
+
+  /* SCHEDULE */
+  .sched-item{display:flex;gap:14px;padding:10px 0;border-bottom:1px dashed #F0E6D3;align-items:center}
+  .sched-item:last-child{border-bottom:none}
+  .sched-time{font-size:12px;font-weight:800;color:var(--muted);min-width:70px}
+  .sched-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;border:2px solid #fff;box-shadow:0 0 0 2px currentColor}
+  .sched-info{flex:1}
+  .sched-name{font-weight:800;font-size:13px}
+  .sched-room{font-size:12px;color:var(--muted);font-weight:600}
+
+  /* CHILD WORK */
+  .work-item{border:2px solid var(--border);border-radius:16px;padding:14px;margin-bottom:12px;background:#FDFAF6}
+  .work-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+  .work-title{font-weight:800;font-size:14px}
+  .work-subject{font-size:12px;color:var(--muted);margin-top:2px;font-weight:600}
+  .work-grade-big{font-family:'Nunito',sans-serif;font-size:2.2rem;font-weight:900;color:var(--coral)}
+  .work-body{font-size:13px;color:#555;background:#FFF8F0;border-radius:10px;padding:10px;border-left:4px solid var(--coral);font-weight:600}
+
+  /* ATTENDANCE */
+  .att-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .att-day{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+  .att-present{background:var(--mint-light);color:#2B8A3E}
+  .att-absent{background:var(--coral-light);color:#C92A2A}
+  .att-late{background:var(--sun-light);color:#E67700}
+  .att-na{background:#F5EDE0;color:#D1C4B0}
+
+  /* ANNOUNCEMENT */
+  .ann-item{padding:12px 14px;border-radius:14px;border-left:5px solid var(--coral);background:var(--coral-light);margin-bottom:10px}
+  .ann-item:last-child{margin-bottom:0}
+  .ann-title{font-weight:800;font-size:13px;color:var(--coral)}
+  .ann-body{font-size:12px;color:#666;margin-top:4px;font-weight:600}
+  .ann-date{font-size:11px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:4px;font-weight:700}
+
+  /* CHART CONTAINER */
+  .chart-wrap{position:relative;width:100%}
+
+  /* SELECTOR */
+  .child-tabs{display:flex;gap:8px;margin-bottom:20px}
+  .child-tab{padding:8px 16px;border-radius:14px;border:2px solid var(--border);background:var(--white);font-size:13px;font-weight:800;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px;color:var(--muted)}
+  .child-tab.active{background:var(--coral);border-color:var(--coral);color:#fff}
+  .child-tab i{font-size:15px}
+
+  /* TEACHER NOTE */
+  .teacher-note{background:var(--sky-light);border:2px solid #B5DAFF;border-radius:16px;padding:14px}
+  .note-header{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+  .note-avatar{width:34px;height:34px;border-radius:50%;background:var(--sky);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900}
+
+  /* TOOLTIP */
+  .tooltip{position:relative;display:inline-block}
+
+  /* MINI-CHART */
+  .sparkline{display:flex;align-items:flex-end;gap:3px;height:40px}
+  .spark-bar{background:var(--coral);border-radius:3px 3px 0 0;min-width:14px;transition:all .3s}
+
+  /* SEARCH */
+  .search-bar{display:flex;align-items:center;gap:8px;padding:9px 14px;background:#FFF8F0;border:2px solid var(--border);border-radius:14px;margin-bottom:14px}
+  .search-bar input{border:none;background:transparent;font-family:'Nunito',sans-serif;font-size:13px;font-weight:600;color:var(--text);flex:1;outline:none}
+  .search-bar i{color:#ccc;font-size:16px}
+
+  /* RESPONSIVE TWEAKS */
+  @media(max-width:768px){
+    .content-grid{grid-template-columns:1fr}
+    .sidebar{display:none}
+    .main{margin-left:0}
+  }
+
+  /* PULSE INDICATOR */
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:var(--mint);animation:pulse 2s infinite;display:inline-block}
+
+  /* RANK HIGHLIGHT (current user) */
+  .rank-item.me{background:linear-gradient(135deg,var(--sun-light),var(--orange-light));border-radius:14px;border:2px dashed var(--sun)}
+
+  /* FEE TABLE */
+  .fee-checkbox{width:16px;height:16px;accent-color:var(--coral);cursor:pointer}
+  .pay-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:10px;border:none;background:var(--coral);color:#fff;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;cursor:pointer;transition:background .15s}
+  .pay-btn:hover{background:#e85555}
+  .pay-btn.paid{background:var(--mint-light);color:#2B8A3E;cursor:default}
+  .pay-btn.overdue{background:#FF922B;color:#fff}
+  .fee-summary-bar{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,var(--sun-light),var(--orange-light));border:2px dashed var(--sun);border-radius:16px;padding:14px 18px;margin-bottom:16px}
+  .pay-selected-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:12px;border:none;background:var(--coral);color:#fff;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer;transition:all .2s}
+  .pay-selected-btn:disabled{background:#E0D5CA;color:#B0A89E;cursor:not-allowed}
+  .pay-selected-btn:not(:disabled):hover{background:#e85555;transform:translateY(-1px)}
+  .child-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;padding:3px 10px;border-radius:10px;color:#fff}
+  /* MODAL */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:500;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+  .modal-overlay.open{opacity:1;pointer-events:all}
+  .modal{background:#fff;border-radius:24px;padding:28px;width:420px;max-width:92vw;box-shadow:0 20px 60px rgba(255,107,107,.2);transform:translateY(20px);transition:transform .25s;border:2px solid var(--border)}
+  .modal-overlay.open .modal{transform:translateY(0)}
+  .modal-title{font-family:'Nunito',sans-serif;font-size:1.1rem;font-weight:900;color:var(--coral);margin-bottom:18px;display:flex;align-items:center;gap:8px}
+  .modal-field{margin-bottom:14px}
+  .modal-field label{display:block;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+  .modal-field input,.modal-field select,.modal-field textarea{width:100%;padding:9px 12px;border:2px solid var(--border);border-radius:12px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:600;color:var(--text);background:#FFFAF5;outline:none;transition:border .2s}
+  .modal-field input:focus,.modal-field select:focus,.modal-field textarea:focus{border-color:var(--coral)}
+  .modal-field textarea{resize:vertical;min-height:80px}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+  .btn-primary{padding:9px 20px;border-radius:12px;border:none;background:var(--coral);color:#fff;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer;transition:all .2s}
+  .btn-primary:hover{background:#e85555;transform:translateY(-1px)}
+  .btn-ghost{padding:9px 20px;border-radius:12px;border:2px solid var(--border);background:transparent;color:var(--muted);font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer}
+
+  /* TOAST */
+  .toast-wrap{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:8px}
+  .toast{background:#fff;border:2px solid var(--border);border-radius:16px;padding:12px 18px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;color:var(--text);box-shadow:0 8px 24px rgba(0,0,0,.1);display:flex;align-items:center;gap:10px;min-width:260px;animation:slideIn .3s ease;border-left:5px solid var(--coral)}
+  .toast.success{border-left-color:var(--mint)}
+  .toast.info{border-left-color:var(--sky)}
+  @keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+  @keyframes slideOut{from{opacity:1}to{opacity:0;transform:translateX(120%)}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo">
+    <div class="logo-dot">⭐</div>
+    EduPrime
+  </div>
+  <nav class="role-tabs" id="roleTabs">
+    <button class="role-tab active" onclick="switchRole('boss')" data-role="boss"><i class="ti ti-crown"></i> Boss</button>
+    <button class="role-tab" onclick="switchRole('admin')" data-role="admin"><i class="ti ti-settings"></i> Admin</button>
+    <button class="role-tab" onclick="switchRole('teacher')" data-role="teacher"><i class="ti ti-chalkboard"></i> Teacher</button>
+    <button class="role-tab" onclick="switchRole('student')" data-role="student"><i class="ti ti-school"></i> Student</button>
+    <button class="role-tab" onclick="switchRole('parent')" data-role="parent"><i class="ti ti-users"></i> Parents</button>
+  </nav>
+  <div class="header-right">
+    <i class="ti ti-bell" style="color:rgba(255,255,255,.7);font-size:20px;cursor:pointer" onclick="toast('🔔 No new notifications','info')"></i>
+    <div class="avatar" id="headerAvatar">BO</div>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- ========== BOSS PAGE ========== -->
+    <div class="page active" id="page-boss">
+      <div class="page-header" id="boss-sec-overview">
+        <h2>Business Overview</h2>
+        <p>Welcome back, Mr. Lim — here's your centre at a glance.</p>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label"><i class="ti ti-users"></i> Total Students</div><div class="stat-value">312</div><div class="stat-sub">↑ 18 this month</div></div>
+        <div class="stat-card amber"><div class="stat-label"><i class="ti ti-currency-ringgit"></i> Monthly Revenue</div><div class="stat-value">RM 48,620</div><div class="stat-sub">↑ 7.2% vs last month</div></div>
+        <div class="stat-card emerald"><div class="stat-label"><i class="ti ti-chalkboard"></i> Active Teachers</div><div class="stat-value">14</div><div class="stat-sub">2 part-time</div></div>
+        <div class="stat-card sky"><div class="stat-label"><i class="ti ti-calendar-event"></i> Classes Today</div><div class="stat-value">22</div><div class="stat-sub"><span class="live-dot"></span> 4 ongoing</div></div>
+      </div>
+      <div class="content-grid cols-3">
+        <div class="card" id="boss-sec-revenue">
+          <div class="card-header"><span class="card-title">Monthly Revenue (2024)</span><span class="card-action" onclick="toast('📊 Exporting revenue report...','info')">Export</span></div>
+          <div class="chart-wrap" style="height:220px"><canvas id="revenueChart" role="img" aria-label="Monthly revenue bar chart 2024">Revenue data 2024</canvas></div>
+        </div>
+        <div class="card" id="boss-sec-enrolment">
+          <div class="card-header"><span class="card-title">Enrolment by Subject</span></div>
+          <div class="chart-wrap" style="height:220px"><canvas id="enrolPieChart" role="img" aria-label="Enrolment by subject pie chart">Enrolment breakdown</canvas></div>
+        </div>
+        <div class="card col-full" id="boss-sec-teachers">
+          <div class="card-header"><span class="card-title">Teacher Performance</span><span class="card-action" onclick="toast('📋 Loading full teacher list...','info')">View all</span></div>
+          <table>
+            <thead><tr><th>Teacher</th><th>Subject</th><th>Students</th><th>Avg Score</th><th>Attendance</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><b>Ms. Sarah Lee</b></td><td>Mathematics</td><td>48</td><td>84%</td><td>98%</td><td><span class="badge green">Top Performer</span></td></tr>
+              <tr><td><b>Mr. Rajan Pillai</b></td><td>Science</td><td>52</td><td>79%</td><td>96%</td><td><span class="badge green">Excellent</span></td></tr>
+              <tr><td><b>Ms. Nurul Ain</b></td><td>English</td><td>61</td><td>77%</td><td>100%</td><td><span class="badge green">Excellent</span></td></tr>
+              <tr><td><b>Mr. David Tan</b></td><td>Bahasa Malaysia</td><td>55</td><td>72%</td><td>94%</td><td><span class="badge amber">Good</span></td></tr>
+              <tr><td><b>Ms. Priya Kumar</b></td><td>Additional Maths</td><td>38</td><td>68%</td><td>91%</td><td><span class="badge amber">Good</span></td></tr>
+              <tr><td><b>Mr. Chen Wei</b></td><td>Physics</td><td>29</td><td>61%</td><td>88%</td><td><span class="badge red">Needs Review</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== ADMIN PAGE ========== -->
+    <div class="page" id="page-admin">
+      <div class="page-header" id="admin-sec-dashboard">
+        <h2>Administration</h2>
+        <p>Manage students, fees, schedules and announcements.</p>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card rose"><div class="stat-label"><i class="ti ti-receipt"></i> Pending Fees</div><div class="stat-value">23</div><div class="stat-sub">RM 8,740 overdue</div></div>
+        <div class="stat-card emerald"><div class="stat-label"><i class="ti ti-user-plus"></i> New Enrolments</div><div class="stat-value">18</div><div class="stat-sub">This month</div></div>
+        <div class="stat-card sky"><div class="stat-label"><i class="ti ti-users"></i> Active Students</div><div class="stat-value">312</div><div class="stat-sub">8 on leave</div></div>
+        <div class="stat-card amber"><div class="stat-label"><i class="ti ti-calendar-check"></i> Classes Today</div><div class="stat-value">22</div><div class="stat-sub">3 rooms occupied</div></div>
+      </div>
+      <div class="content-grid">
+        <div class="card" style="grid-column:span 2" id="admin-sec-students">
+          <div class="card-header"><span class="card-title">Student Registry</span><button class="badge blue" style="cursor:pointer;border:none" onclick="openAddStudent()"><i class="ti ti-plus"></i> Add Student</button></div>
+          <div class="search-bar"><i class="ti ti-search"></i><input type="text" placeholder="Search by name, IC or class..." id="studentSearch" oninput="filterStudents()"></div>
+          <table id="studentTable">
+            <thead><tr><th>#</th><th>Student Name</th><th>Class</th><th>Subjects</th><th>Fee Status</th><th>Action</th></tr></thead>
+            <tbody id="studentTableBody"></tbody>
+          </table>
+        </div>
+        <div class="card" id="admin-sec-announcements">
+          <div class="card-header"><span class="card-title">Announcements</span><button class="badge green" style="cursor:pointer;border:none" onclick="openPostAnnouncement()"><i class="ti ti-plus"></i> Post</button></div>
+          <div class="ann-item"><div class="ann-title">Mid-Year Exam Schedule Released</div><div class="ann-body">All exam timetables have been updated in the portal. Students may download their personal schedule.</div><div class="ann-date"><i class="ti ti-clock" style="font-size:12px"></i> 7 May 2025</div></div>
+          <div class="ann-item" style="border-left-color:var(--amber)"><div class="ann-title">Fee Payment Reminder</div><div class="ann-body">June fees are due by 5 June. A late fee of RM10 applies after 10 June.</div><div class="ann-date"><i class="ti ti-clock" style="font-size:12px"></i> 1 May 2025</div></div>
+          <div class="ann-item" style="border-left-color:var(--emerald)"><div class="ann-title">Merdeka Holiday Notice</div><div class="ann-body">Centre will be closed on 31 August. Classes will resume on 1 September.</div><div class="ann-date"><i class="ti ti-clock" style="font-size:12px"></i> 28 Apr 2025</div></div>
+        </div>
+        <div class="card" id="admin-sec-schedule">
+          <div class="card-header"><span class="card-title">Today's Class Schedule</span></div>
+          <div class="sched-item"><div class="sched-time">8:00 AM</div><div class="sched-dot" style="background:#7C3AED"></div><div class="sched-info"><div class="sched-name">Form 5 Add Maths</div><div class="sched-room">Room A1 · Ms. Priya</div></div><span class="badge purple">Ongoing</span></div>
+          <div class="sched-item"><div class="sched-time">9:30 AM</div><div class="sched-dot" style="background:#0284C7"></div><div class="sched-info"><div class="sched-name">Form 3 Science</div><div class="sched-room">Room B2 · Mr. Rajan</div></div><span class="badge blue">Upcoming</span></div>
+          <div class="sched-item"><div class="sched-time">11:00 AM</div><div class="sched-dot" style="background:#059669"></div><div class="sched-info"><div class="sched-name">Form 4 English</div><div class="sched-room">Room A2 · Ms. Nurul</div></div><span class="badge blue">Upcoming</span></div>
+          <div class="sched-item"><div class="sched-time">2:00 PM</div><div class="sched-dot" style="background:#F59E0B"></div><div class="sched-info"><div class="sched-name">Form 5 Mathematics</div><div class="sched-room">Room C1 · Ms. Sarah</div></div><span class="badge gray">Scheduled</span></div>
+          <div class="sched-item"><div class="sched-time">4:00 PM</div><div class="sched-dot" style="background:#E11D48"></div><div class="sched-info"><div class="sched-name">Form 2 BM</div><div class="sched-room">Room B1 · Mr. David</div></div><span class="badge gray">Scheduled</span></div>
+          <div class="sched-item"><div class="sched-time">6:00 PM</div><div class="sched-dot" style="background:var(--coral)"></div><div class="sched-info"><div class="sched-name">Form 5 Physics</div><div class="sched-room">Room A1 · Mr. Chen</div></div><span class="badge gray">Scheduled</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== TEACHER PAGE ========== -->
+    <div class="page" id="page-teacher">
+      <div class="page-header">
+        <h2>Teacher Portal</h2>
+        <p>Welcome, Ms. Sarah Lee — Mathematics Department</p>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-label"><i class="ti ti-book"></i> My Classes</div><div class="stat-value">4</div><div class="stat-sub">Form 3, 4, 5 Maths</div></div>
+        <div class="stat-card sky"><div class="stat-label"><i class="ti ti-users"></i> Total Students</div><div class="stat-value">48</div><div class="stat-sub">Across all classes</div></div>
+        <div class="stat-card rose"><div class="stat-label"><i class="ti ti-clipboard-list"></i> Pending Marking</div><div class="stat-value">12</div><div class="stat-sub">Due this week</div></div>
+        <div class="stat-card emerald"><div class="stat-label"><i class="ti ti-chart-bar"></i> Class Average</div><div class="stat-value">84%</div><div class="stat-sub">↑ 3% this month</div></div>
+      </div>
+      <div class="content-grid cols-3">
+        <div>
+          <div class="card" style="margin-bottom:20px">
+            <div class="card-header"><span class="card-title">Grade Distribution</span></div>
+            <div class="chart-wrap" style="height:200px"><canvas id="gradeDistChart" role="img" aria-label="Grade distribution bar chart">Grade distribution by class</canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Recent Submissions</span><span class="card-action" onclick="toast('📂 Loading all submissions...','info')">View all</span></div>
+            <div class="assign-item">
+              <div class="assign-icon" style="background:var(--sky-light)"><i class="ti ti-file-text" style="color:var(--coral)"></i></div>
+              <div class="assign-info"><div class="assign-title">Quadratic Equations – Worksheet</div><div class="assign-sub">Ahmad Razif · Form 5A · Submitted 8 May</div></div>
+              <div><span class="badge green">Marked</span></div>
+            </div>
+            <div class="assign-item">
+              <div class="assign-icon" style="background:#FEF3C7"><i class="ti ti-pencil" style="color:#B45309"></i></div>
+              <div class="assign-info"><div class="assign-title">Statistics Chapter Test</div><div class="assign-sub">Mei Ling Tan · Form 5A · Submitted 8 May</div></div>
+              <div><span class="badge amber">Pending</span></div>
+            </div>
+            <div class="assign-item">
+              <div class="assign-icon" style="background:#FEF3C7"><i class="ti ti-pencil" style="color:#B45309"></i></div>
+              <div class="assign-info"><div class="assign-title">Trigonometry Practice</div><div class="assign-sub">Kavitha Raj · Form 4B · Submitted 7 May</div></div>
+              <div><span class="badge amber">Pending</span></div>
+            </div>
+            <div class="assign-item">
+              <div class="assign-icon" style="background:var(--rose-light)"><i class="ti ti-clock" style="color:var(--rose)"></i></div>
+              <div class="assign-info"><div class="assign-title">Integration Homework</div><div class="assign-sub">Danial Hakim · Form 5B · Due 6 May</div></div>
+              <div><span class="badge red">Late</span></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:20px">
+            <div class="card-header"><span class="card-title">Class Performance</span></div>
+            <div class="progress-wrap"><div class="progress-label"><span>Form 5A (SPM)</span><span style="font-weight:600">88%</span></div><div class="progress-track"><div class="progress-fill" style="width:88%;background:var(--emerald)"></div></div></div>
+            <div class="progress-wrap"><div class="progress-label"><span>Form 5B (SPM)</span><span style="font-weight:600">82%</span></div><div class="progress-track"><div class="progress-fill" style="width:82%;background:var(--sky)"></div></div></div>
+            <div class="progress-wrap"><div class="progress-label"><span>Form 4A (PT3→)</span><span style="font-weight:600">77%</span></div><div class="progress-track"><div class="progress-fill" style="width:77%;background:var(--amber)"></div></div></div>
+            <div class="progress-wrap"><div class="progress-label"><span>Form 3B</span><span style="font-weight:600">71%</span></div><div class="progress-track"><div class="progress-fill" style="width:71%;background:var(--rose)"></div></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">My Schedule This Week</span></div>
+            <div class="sched-item"><div class="sched-time">Mon 2PM</div><div class="sched-dot" style="background:var(--coral)"></div><div class="sched-info"><div class="sched-name">Form 5A – SPM Prep</div><div class="sched-room">Room C1 · 2 hrs</div></div></div>
+            <div class="sched-item"><div class="sched-time">Tue 4PM</div><div class="sched-dot" style="background:var(--sky)"></div><div class="sched-info"><div class="sched-name">Form 4A – Integration</div><div class="sched-room">Room A2 · 1.5 hrs</div></div></div>
+            <div class="sched-item"><div class="sched-time">Wed 2PM</div><div class="sched-dot" style="background:var(--coral)"></div><div class="sched-info"><div class="sched-name">Form 5B – Statistics</div><div class="sched-room">Room C1 · 2 hrs</div></div></div>
+            <div class="sched-item"><div class="sched-time">Thu 6PM</div><div class="sched-dot" style="background:var(--purple)"></div><div class="sched-info"><div class="sched-name">Form 3B – Algebra</div><div class="sched-room">Room B2 · 1.5 hrs</div></div></div>
+            <div class="sched-item"><div class="sched-time">Sat 9AM</div><div class="sched-dot" style="background:var(--amber)"></div><div class="sched-info"><div class="sched-name">Mock Exam Invigilation</div><div class="sched-room">Hall · 3 hrs</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== STUDENT PAGE ========== -->
+    <div class="page" id="page-student">
+      <div class="page-header">
+        <h2>Student Dashboard</h2>
+        <p>Hello, Ahmad Razif — Form 5A · Keep up the great work! 🎯</p>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card amber"><div class="stat-label"><i class="ti ti-trophy"></i> Overall Rank</div><div class="stat-value">#2</div><div class="stat-sub">Out of 48 students</div></div>
+        <div class="stat-card emerald"><div class="stat-label"><i class="ti ti-chart-bar"></i> Average Grade</div><div class="stat-value">87%</div><div class="stat-sub">↑ 4% this month</div></div>
+        <div class="stat-card sky"><div class="stat-label"><i class="ti ti-calendar-check"></i> Attendance</div><div class="stat-value">96%</div><div class="stat-sub">1 absent this month</div></div>
+        <div class="stat-card purple"><div class="stat-label"><i class="ti ti-clipboard"></i> Assignments</div><div class="stat-value">8/9</div><div class="stat-sub">1 pending submission</div></div>
+      </div>
+      <div class="content-grid cols-3">
+        <div class="card" style="grid-column:1">
+          <div class="card-header"><span class="card-title"><i class="ti ti-trophy" style="color:var(--amber);font-size:18px;vertical-align:-2px"></i> Class Ranking — Form 5A</span><span class="badge amber">Live</span></div>
+          <div id="rankingList"></div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:20px">
+            <div class="card-header"><span class="card-title">My Grades by Subject</span></div>
+            <div class="chart-wrap" style="height:200px"><canvas id="myGradeChart" role="img" aria-label="My grades by subject radar chart">My grades</canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Upcoming Tests</span></div>
+            <div class="sched-item"><div class="sched-time">13 May</div><div class="sched-dot" style="background:var(--rose)"></div><div class="sched-info"><div class="sched-name">Mathematics – Chapter 10</div><div class="sched-room">Statistics & Probability</div></div><span class="badge red">3 days</span></div>
+            <div class="sched-item"><div class="sched-time">19 May</div><div class="sched-dot" style="background:var(--amber)"></div><div class="sched-info"><div class="sched-name">Physics – Chapter 7</div><div class="sched-room">Waves & Sound</div></div><span class="badge amber">9 days</span></div>
+            <div class="sched-item"><div class="sched-time">26 May</div><div class="sched-dot" style="background:var(--sky)"></div><div class="sched-info"><div class="sched-name">Chemistry – Chapter 8</div><div class="sched-room">Electrochemistry</div></div><span class="badge blue">16 days</span></div>
+            <div class="sched-item"><div class="sched-time">2 Jun</div><div class="sched-dot" style="background:var(--emerald)"></div><div class="sched-info"><div class="sched-name">Biology – Chapter 5</div><div class="sched-room">Genetics</div></div><span class="badge gray">23 days</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== PARENT PAGE ========== -->
+    <div class="page" id="page-parent">
+      <div class="page-header">
+        <h2>Parent Portal</h2>
+        <p>Welcome, Mr. Razifuddin — monitoring your children's progress.</p>
+      </div>
+      <!-- FEES SECTION -->
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-header">
+          <span class="card-title"><i class="ti ti-receipt" style="color:var(--amber);font-size:18px;vertical-align:-2px"></i> Fee Statement</span>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:12px;color:var(--muted)">June 2025</span>
+            <button class="pay-selected-btn" id="paySelectedBtn" disabled onclick="paySelected()"><i class="ti ti-credit-card"></i> Pay Selected</button>
+          </div>
+        </div>
+        <div class="fee-summary-bar">
+          <div style="display:flex;gap:24px">
+            <div><div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em">Total Due</div><div style="font-family:'Nunito',sans-serif;font-size:1.3rem;font-weight:700;color:var(--rose)">RM 520.00</div></div>
+            <div><div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em">Paid</div><div style="font-family:'Nunito',sans-serif;font-size:1.3rem;font-weight:700;color:var(--emerald)">RM 160.00</div></div>
+            <div><div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em">Outstanding</div><div style="font-family:'Nunito',sans-serif;font-size:1.3rem;font-weight:700;color:var(--coral)">RM 360.00</div></div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px"><i class="ti ti-info-circle" style="font-size:14px"></i> Due by 5 June 2025</div>
+        </div>
+        <table id="feeTable" style="table-layout:fixed">
+          <colgroup>
+            <col style="width:40px">
+            <col style="width:170px">
+            <col style="width:130px">
+            <col style="width:150px">
+            <col style="width:90px">
+            <col style="width:90px">
+            <col style="width:110px">
+          </colgroup>
+          <thead>
+            <tr>
+              <th><input type="checkbox" class="fee-checkbox" id="selectAllFees" onchange="toggleSelectAll(this)" title="Select all unpaid"></th>
+              <th>Child</th>
+              <th>Month</th>
+              <th>Description</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="feeTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- CHILD TABS -->
+      <div class="child-tabs">
+        <button class="child-tab active" onclick="switchChild('ahmad')"><i class="ti ti-user"></i> Ahmad Razif</button>
+        <button class="child-tab" onclick="switchChild('aina')"><i class="ti ti-user"></i> Nur Aina</button>
+      </div>
+
+      <!-- CHILD: AHMAD -->
+      <div id="child-ahmad">
+        <div class="stat-grid">
+          <div class="stat-card amber"><div class="stat-label"><i class="ti ti-trophy"></i> Class Rank</div><div class="stat-value">#2</div><div class="stat-sub">Form 5A · 48 students</div></div>
+          <div class="stat-card emerald"><div class="stat-label"><i class="ti ti-chart-bar"></i> Average Grade</div><div class="stat-value">87%</div><div class="stat-sub">↑ 4% vs last month</div></div>
+          <div class="stat-card sky"><div class="stat-label"><i class="ti ti-calendar-check"></i> Attendance</div><div class="stat-value">96%</div><div class="stat-sub">1 absent this month</div></div>
+          <div class="stat-card purple"><div class="stat-label"><i class="ti ti-clipboard-check"></i> Work Completed</div><div class="stat-value">8/9</div><div class="stat-sub">1 pending</div></div>
+        </div>
+        <div class="content-grid">
+          <div>
+            <div class="card" style="margin-bottom:20px">
+              <div class="card-header"><span class="card-title">Recent Graded Work</span><span class="card-action" onclick="toast('📂 Loading all graded work...','info')">See all</span></div>
+              <div class="work-item">
+                <div class="work-header">
+                  <div><div class="work-title">Quadratic Equations Worksheet</div><div class="work-subject">Mathematics · Ms. Sarah Lee · Returned 8 May</div></div>
+                  <div class="work-grade-big">92<span style="font-size:1rem;color:var(--muted)">/100</span></div>
+                </div>
+                <div class="work-body">"Ahmad shows excellent understanding of completing the square method. Keep practising the word problems format for SPM."</div>
+              </div>
+              <div class="work-item">
+                <div class="work-header">
+                  <div><div class="work-title">Waves Chapter Test</div><div class="work-subject">Physics · Mr. Chen Wei · Returned 6 May</div></div>
+                  <div class="work-grade-big" style="color:var(--sky)">78<span style="font-size:1rem;color:var(--muted)">/100</span></div>
+                </div>
+                <div class="work-body" style="border-left-color:var(--sky)">"Good attempt on diffraction problems. Needs to review the formula application for refraction — refer to pg.201 of textbook."</div>
+              </div>
+              <div class="work-item">
+                <div class="work-header">
+                  <div><div class="work-title">Essay: Environmental Issues</div><div class="work-subject">English · Ms. Nurul Ain · Returned 4 May</div></div>
+                  <div class="work-grade-big" style="color:var(--emerald)">89<span style="font-size:1rem;color:var(--muted)">/100</span></div>
+                </div>
+                <div class="work-body" style="border-left-color:var(--emerald)">"Strong vocabulary and clear argument structure. Minor grammar points highlighted in the returned script. Well done!"</div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="card" style="margin-bottom:20px">
+              <div class="card-header"><span class="card-title">May Attendance</span><span class="badge green" style="font-size:11px">96%</span></div>
+              <div style="display:flex;gap:6px;margin-bottom:8px;font-size:11px">
+                <span class="badge green">P Present</span>
+                <span class="badge red">A Absent</span>
+                <span class="badge amber">L Late</span>
+              </div>
+              <div style="margin-bottom:8px;font-size:11px;color:var(--muted);display:flex;gap:6px">
+                <span style="width:28px;text-align:center">M</span><span style="width:28px;text-align:center">T</span><span style="width:28px;text-align:center">W</span><span style="width:28px;text-align:center">T</span><span style="width:28px;text-align:center">F</span><span style="width:28px;text-align:center">S</span><span style="width:28px;text-align:center">S</span>
+              </div>
+              <div class="att-grid">
+                <div class="att-day att-na">-</div><div class="att-day att-na">-</div><div class="att-day att-present">1</div><div class="att-day att-present">2</div><div class="att-day att-present">3</div><div class="att-day att-present">4</div><div class="att-day att-na">5</div>
+                <div class="att-day att-present">6</div><div class="att-day att-present">7</div><div class="att-day att-present">8</div><div class="att-day att-absent">9</div><div class="att-day att-present">10</div><div class="att-day att-late">11</div><div class="att-day att-na">12</div>
+                <div class="att-day att-present">13</div><div class="att-day att-present">14</div><div class="att-day att-present">15</div><div class="att-day att-present">16</div><div class="att-day att-present">17</div><div class="att-day att-present">18</div><div class="att-day att-na">19</div>
+                <div class="att-day att-present">20</div><div class="att-day att-present">21</div><div class="att-day att-present">22</div><div class="att-day att-present">23</div><div class="att-day att-present">24</div><div class="att-day att-na">25</div><div class="att-day att-na">26</div>
+              </div>
+            </div>
+            <div class="card" style="margin-bottom:20px">
+              <div class="card-header"><span class="card-title">Grade Trend</span></div>
+              <div class="chart-wrap" style="height:160px"><canvas id="parentGradeChart" role="img" aria-label="Ahmad grade trend line chart">Grade trend</canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">Teacher Notes</span></div>
+              <div class="teacher-note">
+                <div class="note-header"><div class="note-avatar">SL</div><div><div style="font-weight:600;font-size:13px">Ms. Sarah Lee</div><div style="font-size:11px;color:var(--muted)">Mathematics · 7 May 2025</div></div></div>
+                <div style="font-size:13px;color:var(--text)">Ahmad is performing very well overall and is on track for an A+ in SPM. I recommend focusing on statistics chapter for the upcoming test on 13 May.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHILD: AINA -->
+      <div id="child-aina" style="display:none">
+        <div class="stat-grid">
+          <div class="stat-card sky"><div class="stat-label"><i class="ti ti-trophy"></i> Class Rank</div><div class="stat-value">#7</div><div class="stat-sub">Form 3B · 35 students</div></div>
+          <div class="stat-card amber"><div class="stat-label"><i class="ti ti-chart-bar"></i> Average Grade</div><div class="stat-value">74%</div><div class="stat-sub">↑ 2% this month</div></div>
+          <div class="stat-card emerald"><div class="stat-label"><i class="ti ti-calendar-check"></i> Attendance</div><div class="stat-value">100%</div><div class="stat-sub">Perfect this month!</div></div>
+          <div class="stat-card purple"><div class="stat-label"><i class="ti ti-clipboard-check"></i> Work Completed</div><div class="stat-value">6/6</div><div class="stat-sub">All submitted</div></div>
+        </div>
+        <div class="content-grid">
+          <div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">Recent Graded Work</span></div>
+              <div class="work-item">
+                <div class="work-header">
+                  <div><div class="work-title">Algebraic Expressions Quiz</div><div class="work-subject">Mathematics · Ms. Sarah Lee · Returned 7 May</div></div>
+                  <div class="work-grade-big" style="color:var(--amber)">76<span style="font-size:1rem;color:var(--muted)">/100</span></div>
+                </div>
+                <div class="work-body" style="border-left-color:var(--amber)">"Aina understands the basic concepts well. Please review factorisation — she made a few sign errors in Q4 and Q7."</div>
+              </div>
+              <div class="work-item">
+                <div class="work-header">
+                  <div><div class="work-title">Living Things – Chapter 4 Notes</div><div class="work-subject">Science · Mr. Rajan · Returned 5 May</div></div>
+                  <div class="work-grade-big" style="color:var(--emerald)">81<span style="font-size:1rem;color:var(--muted)">/100</span></div>
+                </div>
+                <div class="work-body" style="border-left-color:var(--emerald)">"Good effort and neat presentation! The diagram labels were mostly correct. Revise the differences between mitosis and meiosis."</div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">Teacher Notes</span></div>
+              <div class="teacher-note" style="background:#FEF3C7;border-color:#FCD34D">
+                <div class="note-header"><div class="note-avatar" style="background:var(--amber);color:var(--coral)">SL</div><div><div style="font-weight:600;font-size:13px">Ms. Sarah Lee</div><div style="font-size:11px;color:var(--muted)">Mathematics · 8 May 2025</div></div></div>
+                <div style="font-size:13px">Aina is hardworking and attentive in class. To push her to the next level, encourage daily practice exercises from the workbook. She has great potential!</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+const sidebarData = {
+  boss:[
+    {label:'Overview',icon:'ti-layout-dashboard',active:true},
+    {label:'Revenue',icon:'ti-currency-ringgit'},
+    {label:'Teachers',icon:'ti-chalkboard'},
+    {label:'Enrolment',icon:'ti-user-plus'},
+    {label:'Reports',icon:'ti-chart-bar'},
+    {label:'Settings',icon:'ti-settings'}
+  ],
+  admin:[
+    {label:'Dashboard',icon:'ti-layout-dashboard',active:true},
+    {label:'Students',icon:'ti-users'},
+    {label:'Schedule',icon:'ti-calendar'},
+    {label:'Fees',icon:'ti-receipt',badge:'23'},
+    {label:'Rooms',icon:'ti-building'},
+    {label:'Announcements',icon:'ti-speakerphone'},
+    {label:'Reports',icon:'ti-chart-bar'}
+  ],
+  teacher:[
+    {label:'Dashboard',icon:'ti-layout-dashboard',active:true},
+    {label:'My Classes',icon:'ti-book'},
+    {label:'Assignments',icon:'ti-clipboard-list',badge:'12'},
+    {label:'Grades',icon:'ti-chart-line'},
+    {label:'Schedule',icon:'ti-calendar'},
+    {label:'Messages',icon:'ti-message'}
+  ],
+  student:[
+    {label:'Dashboard',icon:'ti-layout-dashboard',active:true},
+    {label:'Rankings',icon:'ti-trophy'},
+    {label:'Assignments',icon:'ti-clipboard',badge:'1'},
+    {label:'My Grades',icon:'ti-chart-bar'},
+    {label:'Schedule',icon:'ti-calendar'},
+    {label:'Notes',icon:'ti-notes'}
+  ],
+  parent:[
+    {label:'Overview',icon:'ti-layout-dashboard',active:true},
+    {label:"Child's Work",icon:'ti-file-text'},
+    {label:'Attendance',icon:'ti-calendar-check'},
+    {label:'Progress',icon:'ti-chart-line'},
+    {label:'Fees',icon:'ti-receipt'},
+    {label:'Messages',icon:'ti-message',badge:'2'}
+  ]
+};
+
+// Section map: role → nav label → element ID to scroll to
+const sectionMap = {
+  boss:{
+    'Overview':'boss-sec-overview',
+    'Revenue':'boss-sec-revenue',
+    'Teachers':'boss-sec-teachers',
+    'Enrolment':'boss-sec-enrolment',
+    'Reports':'boss-sec-teachers',
+    'Settings':null
+  },
+  admin:{
+    'Dashboard':'admin-sec-dashboard',
+    'Students':'admin-sec-students',
+    'Schedule':'admin-sec-schedule',
+    'Fees':'admin-sec-students',
+    'Rooms':'admin-sec-schedule',
+    'Announcements':'admin-sec-announcements',
+    'Reports':'admin-sec-students'
+  },
+  teacher:{
+    'Dashboard':null,
+    'My Classes':null,
+    'Assignments':null,
+    'Grades':null,
+    'Schedule':null,
+    'Messages':null
+  },
+  student:{
+    'Dashboard':null,
+    'Rankings':null,
+    'Assignments':null,
+    'My Grades':null,
+    'Schedule':null,
+    'Notes':null
+  },
+  parent:{
+    'Overview':null,
+    "Child's Work":null,
+    'Attendance':null,
+    'Progress':null,
+    'Fees':null,
+    'Messages':null
+  }
+};
+
+let currentRole = 'boss';
+
+function buildSidebar(role){
+  currentRole = role;
+  const items = sidebarData[role];
+  let html = `<div class="nav-section"><div class="nav-label">Menu</div>`;
+  items.forEach((it, idx) => {
+    const badge = it.badge ? `<span class="nav-badge">${it.badge}</span>` : '';
+    const activeClass = it.active ? ' active' : '';
+    html += `<div class="nav-item${activeClass}" id="nav-${role}-${idx}" onclick="navClick('${role}',${idx},'${it.label}')">
+      <i class="ti ${it.icon}"></i>${it.label}${badge}
+    </div>`;
+  });
+  html += `</div>
+  <div class="nav-section" style="border-top:2px dashed var(--border);padding-top:16px">
+    <div class="nav-item" onclick="openHelpModal()"><i class="ti ti-help-circle"></i>Help</div>
+    <div class="nav-item" onclick="openLogoutConfirm()" style="color:var(--coral)"><i class="ti ti-logout"></i>Logout</div>
+  </div>`;
+  document.getElementById('sidebar').innerHTML = html;
+}
+
+function navClick(role, idx, label){
+  // Set active state
+  sidebarData[role].forEach((it, i) => { it.active = (i === idx); });
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const clicked = document.getElementById(`nav-${role}-${idx}`);
+  if(clicked) clicked.classList.add('active');
+
+  // Scroll to section or show toast
+  const secId = sectionMap[role] && sectionMap[role][label];
+  if(secId){
+    const el = document.getElementById(secId);
+    if(el){ el.scrollIntoView({behavior:'smooth', block:'start'}); }
+  } else {
+    toast(`📌 ${label}`, 'info');
+  }
+}
+
+function openHelpModal(){
+  openModal(
+    '❓ Help & Support',
+    `<div style="display:grid;gap:10px">
+      <div class="work-body" style="border-left-color:var(--sky)">📧 Email: <b>support@eduprime.com.my</b></div>
+      <div class="work-body" style="border-left-color:var(--mint)">📞 Phone: <b>+60 5-123 4567</b></div>
+      <div class="work-body" style="border-left-color:var(--orange)">🕘 Hours: <b>Mon–Sat, 9am – 6pm</b></div>
+      <div class="work-body" style="border-left-color:var(--lavender)">📖 <b>User guide:</b> docs.eduprime.com.my</div>
+    </div>`,
+    'Close',
+    null
+  );
+  document.getElementById('modalConfirmBtn').onclick = closeModalDirect;
+}
+
+function openLogoutConfirm(){
+  openModal(
+    '👋 Logout',
+    `<div style="text-align:center;padding:10px 0">
+      <div style="font-size:48px;margin-bottom:12px">👋</div>
+      <div style="font-size:15px;font-weight:700;color:var(--text)">Are you sure you want to logout?</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:6px">You will be returned to the login screen.</div>
+    </div>`,
+    '🚪 Yes, Logout',
+    ()=>toast('👋 Logged out! See you tomorrow 🌟','success')
+  );
+}
+
+function switchRole(role){
+  document.querySelectorAll('.role-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelector(`[data-role="${role}"]`).classList.add('active');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(`page-${role}`).classList.add('active');
+  // Reset active items for this role
+  sidebarData[role].forEach((it,i)=>{ it.active = (i===0); });
+  buildSidebar(role);
+  document.getElementById('headerAvatar').textContent=roleAvatars[role];
+  // Scroll page back to top
+  document.querySelector('.main').scrollTo({top:0, behavior:'smooth'});
+}
+
+// STUDENT DATA
+const students=[
+  {id:'2025001',name:'Ahmad Razif bin Razifuddin',class:'Form 5A',subjects:'Maths, Phy, Chem, Bio, BI',fee:'Paid'},
+  {id:'2025002',name:'Mei Ling Tan',class:'Form 5A',subjects:'Maths, Add Maths, Chem, BI',fee:'Paid'},
+  {id:'2025003',name:'Kavitha Rajasekaran',class:'Form 4B',subjects:'Maths, Sci, BI, BM',fee:'Pending'},
+  {id:'2025004',name:'Danial Hakim Zainuddin',class:'Form 5B',subjects:'Maths, Phy, BI',fee:'Overdue'},
+  {id:'2025005',name:'Siti Rahmah Abdullah',class:'Form 3C',subjects:'Maths, Sci, BI, BM',fee:'Paid'},
+  {id:'2025006',name:'Raj Kumar Pillai',class:'Form 4A',subjects:'Maths, Add Maths, Phy',fee:'Paid'},
+  {id:'2025007',name:'Nur Aina Razifuddin',class:'Form 3B',subjects:'Maths, Sci, BM',fee:'Paid'},
+  {id:'2025008',name:'Brandon Lim Cheng Hoe',class:'Form 5A',subjects:'Maths, Add Maths, BI',fee:'Pending'},
+];
+
+function feeClass(f){return f==='Paid'?'green':f==='Pending'?'amber':'red'}
+
+function renderStudents(list){
+  const tb=document.getElementById('studentTableBody');
+  if(!tb)return;
+  tb.innerHTML=list.map((s,i)=>`<tr><td>${i+1}</td><td><b>${s.name}</b><br><span style="font-size:11px;color:var(--muted)">${s.id}</span></td><td>${s.class}</td><td><span style="font-size:12px;color:var(--muted)">${s.subjects}</span></td><td><span class="badge ${feeClass(s.fee)}">${s.fee}</span></td><td><span class="badge blue" style="cursor:pointer" onclick="viewStudent('${s.name}','${s.class}','${s.subjects}','${s.fee}')">View</span></td></tr>`).join('');
+}
+function filterStudents(){
+  const q=document.getElementById('studentSearch').value.toLowerCase();
+  renderStudents(students.filter(s=>s.name.toLowerCase().includes(q)||s.id.includes(q)||s.class.toLowerCase().includes(q)));
+}
+
+// RANKING DATA
+const rankings=[
+  {rank:1,name:'Mei Ling Tan',score:94,initials:'ML',color:'#7C3AED'},
+  {rank:2,name:'Ahmad Razif',score:87,initials:'AR',color:'#FF6B6B',me:true},
+  {rank:3,name:'Raj Kumar',score:85,initials:'RK',color:'#059669'},
+  {rank:4,name:'Siti Rahmah',score:82,initials:'SR',color:'#0284C7'},
+  {rank:5,name:'Brandon Lim',score:79,initials:'BL',color:'#F59E0B'},
+  {rank:6,name:'Kavitha Raj',score:76,initials:'KR',color:'#E11D48'},
+  {rank:7,name:'Danial Hakim',score:73,initials:'DH',color:'#6B7280'},
+  {rank:8,name:'Nurul Huda',score:71,initials:'NH',color:'#8B5CF6'},
+  {rank:9,name:'Lee Jun Jie',score:68,initials:'LJ',color:'#D97706'},
+  {rank:10,name:'Preethi Nair',score:65,initials:'PN',color:'#DC2626'},
+];
+const medals=['🥇','🥈','🥉'];
+
+function buildRankings(){
+  const el=document.getElementById('rankingList');
+  if(!el)return;
+  el.innerHTML=rankings.map(r=>{
+    const icon=r.rank<=3?`<span class="rank-medal">${medals[r.rank-1]}</span>`:`<span class="rank-num rank-other">${r.rank}</span>`;
+    return `<div class="rank-item${r.me?' me':''}">
+      ${icon}
+      <div class="rank-avatar" style="background:${r.color}20;color:${r.color}">${r.initials}</div>
+      <div class="rank-info">
+        <div class="rank-name">${r.name}${r.me?' <span style="font-size:11px;color:var(--amber);font-weight:700">(You)</span>':''}</div>
+        <div class="rank-bar-wrap"><div class="rank-bar" style="width:${r.score}%;background:${r.color}"></div></div>
+      </div>
+      <div class="rank-score">${r.score}%</div>
+    </div>`;
+  }).join('');
+}
+
+function switchChild(child){
+  document.querySelectorAll('.child-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelector(`[onclick="switchChild('${child}')"]`).classList.add('active');
+  document.getElementById('child-ahmad').style.display=child==='ahmad'?'block':'none';
+  document.getElementById('child-aina').style.display=child==='aina'?'block':'none';
+}
+
+// FEE DATA
+const feeRows=[
+  {id:'f1',child:'Ahmad Razif',childColor:'#FF6B6B',month:'June 2025',desc:'Mathematics (SPM)',amount:120,status:'Unpaid'},
+  {id:'f2',child:'Ahmad Razif',childColor:'#FF6B6B',month:'June 2025',desc:'Physics',amount:100,status:'Unpaid'},
+  {id:'f3',child:'Ahmad Razif',childColor:'#FF6B6B',month:'June 2025',desc:'Chemistry',amount:100,status:'Paid'},
+  {id:'f4',child:'Ahmad Razif',childColor:'#FF6B6B',month:'May 2025',desc:'Mathematics (SPM)',amount:120,status:'Paid'},
+  {id:'f5',child:'Nur Aina',childColor:'#7C3AED',month:'June 2025',desc:'Mathematics',amount:80,status:'Unpaid'},
+  {id:'f6',child:'Nur Aina',childColor:'#7C3AED',month:'June 2025',desc:'Science',amount:80,status:'Unpaid'},
+  {id:'f7',child:'Nur Aina',childColor:'#7C3AED',month:'May 2025',desc:'Mathematics',amount:80,status:'Overdue'},
+  {id:'f8',child:'Nur Aina',childColor:'#7C3AED',month:'April 2025',desc:'Science',amount:80,status:'Overdue'},
+];
+
+function renderFees(){
+  const tb=document.getElementById('feeTableBody');
+  if(!tb)return;
+  tb.innerHTML=feeRows.map(r=>{
+    const isPaid=r.status==='Paid';
+    const isOverdue=r.status==='Overdue';
+    const cbDisabled=isPaid?'disabled':'';
+    const badgeCls=isPaid?'green':isOverdue?'red':'amber';
+    const payLabel=isPaid?'<i class="ti ti-check"></i> Paid':isOverdue?'<i class="ti ti-alert-triangle"></i> Pay Now':'<i class="ti ti-credit-card"></i> Pay';
+    const btnCls=isPaid?'pay-btn paid':isOverdue?'pay-btn overdue':'pay-btn';
+    const btnDisabled=isPaid?'disabled':'';
+    return `<tr id="row-${r.id}">
+      <td><input type="checkbox" class="fee-checkbox fee-row-cb" data-id="${r.id}" data-amount="${r.amount}" ${cbDisabled} onchange="updatePayBtn()"></td>
+      <td><span class="child-pill" style="background:${r.childColor}">${r.child}</span></td>
+      <td style="font-size:13px;color:var(--muted)">${r.month}</td>
+      <td style="font-size:13px">${r.desc}</td>
+      <td style="font-family:'Nunito',sans-serif;font-weight:600;font-size:14px">RM ${r.amount.toFixed(2)}</td>
+      <td><span class="badge ${badgeCls}">${r.status}</span></td>
+      <td><button class="${btnCls}" ${btnDisabled} onclick="payRow('${r.id}')">${payLabel}</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function updatePayBtn(){
+  const checked=document.querySelectorAll('.fee-row-cb:checked');
+  const btn=document.getElementById('paySelectedBtn');
+  if(checked.length>0){
+    const total=[...checked].reduce((s,c)=>s+parseFloat(c.dataset.amount),0);
+    btn.disabled=false;
+    btn.innerHTML=`<i class="ti ti-credit-card"></i> Pay Selected (RM ${total.toFixed(2)})`;
+  } else {
+    btn.disabled=true;
+    btn.innerHTML=`<i class="ti ti-credit-card"></i> Pay Selected`;
+  }
+  const allCbs=document.querySelectorAll('.fee-row-cb:not(:disabled)');
+  document.getElementById('selectAllFees').checked=allCbs.length>0&&[...allCbs].every(c=>c.checked);
+}
+
+function toggleSelectAll(master){
+  document.querySelectorAll('.fee-row-cb:not(:disabled)').forEach(c=>c.checked=master.checked);
+  updatePayBtn();
+}
+
+function payRow(id){
+  const row=feeRows.find(r=>r.id===id);
+  if(!row||row.status==='Paid')return;
+  if(confirm(`Proceed to pay RM ${row.amount.toFixed(2)} for ${row.child} – ${row.desc}?`)){
+    row.status='Paid';
+    renderFees();
+    updatePayBtn();
+  }
+}
+
+function paySelected(){
+  const checked=document.querySelectorAll('.fee-row-cb:checked');
+  const ids=[...checked].map(c=>c.dataset.id);
+  const total=[...checked].reduce((s,c)=>s+parseFloat(c.dataset.amount),0);
+  if(confirm(`Pay RM ${total.toFixed(2)} for ${ids.length} item(s) via online banking?`)){
+    ids.forEach(id=>{const r=feeRows.find(f=>f.id===id);if(r)r.status='Paid';});
+    renderFees();
+    updatePayBtn();
+  }
+}
+
+// ── TOAST ──────────────────────────────────────────────
+function toast(msg, type='success'){
+  const wrap=document.getElementById('toastWrap');
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  el.innerHTML=msg;
+  wrap.appendChild(el);
+  setTimeout(()=>{el.style.animation='slideOut .3s ease forwards';setTimeout(()=>el.remove(),300)},3000);
+}
+
+// ── MODAL HELPERS ───────────────────────────────────────
+let _modalAction=null;
+function openModal(title,bodyHTML,confirmLabel,action){
+  document.getElementById('modalTitle').innerHTML=title;
+  document.getElementById('modalBody').innerHTML=bodyHTML;
+  document.getElementById('modalConfirmBtn').textContent=confirmLabel||'Save';
+  _modalAction=action||null;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(e){if(e.target===document.getElementById('modalOverlay'))closeModalDirect();}
+function closeModalDirect(){document.getElementById('modalOverlay').classList.remove('open');}
+function modalConfirm(){
+  if(_modalAction)_modalAction();
+  closeModalDirect();
+}
+
+// ── ADD STUDENT ─────────────────────────────────────────
+function openAddStudent(){
+  openModal(
+    '🎒 Add New Student',
+    `<div class="modal-field"><label>Full Name</label><input type="text" placeholder="e.g. Ahmad Razif bin Razifuddin"></div>
+     <div class="modal-field"><label>Student ID</label><input type="text" placeholder="e.g. 2025009"></div>
+     <div class="modal-field"><label>Class / Form</label><select><option>Form 1A</option><option>Form 2A</option><option>Form 3A</option><option>Form 3B</option><option>Form 4A</option><option>Form 4B</option><option selected>Form 5A</option><option>Form 5B</option></select></div>
+     <div class="modal-field"><label>Subjects</label><input type="text" placeholder="e.g. Maths, Physics, Chemistry"></div>`,
+    '➕ Add Student',
+    ()=>{
+      const inputs=document.querySelectorAll('#modalBody input, #modalBody select');
+      const name=inputs[0].value.trim()||'New Student';
+      const id=inputs[1].value.trim()||'2025009';
+      const cls=inputs[2].value;
+      const subj=inputs[3].value.trim()||'—';
+      students.push({id,name,class:cls,subjects:subj,fee:'Pending'});
+      renderStudents(students);
+      toast(`✅ ${name} added successfully!`,'success');
+    }
+  );
+}
+
+// ── POST ANNOUNCEMENT ───────────────────────────────────
+function openPostAnnouncement(){
+  openModal(
+    '📢 Post Announcement',
+    `<div class="modal-field"><label>Title</label><input type="text" placeholder="e.g. Holiday Notice"></div>
+     <div class="modal-field"><label>Message</label><textarea placeholder="Write your announcement here..."></textarea></div>
+     <div class="modal-field"><label>Category</label><select><option>General</option><option>Exam</option><option>Fee</option><option>Holiday</option><option>Event</option></select></div>`,
+    '📣 Post Now',
+    ()=>toast('📢 Announcement posted successfully!','success')
+  );
+}
+
+// ── VIEW STUDENT ────────────────────────────────────────
+function viewStudent(name,cls,subjects,fee){
+  openModal(
+    `👤 ${name}`,
+    `<div style="display:grid;gap:10px">
+      <div style="display:flex;justify-content:space-between;padding:10px;background:#FFF8F0;border-radius:10px;border:1.5px solid var(--border)">
+        <span style="font-weight:700;color:var(--muted);font-size:13px">Class</span><span style="font-weight:800;font-size:13px">${cls}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:10px;background:#FFF8F0;border-radius:10px;border:1.5px solid var(--border)">
+        <span style="font-weight:700;color:var(--muted);font-size:13px">Subjects</span><span style="font-weight:800;font-size:13px;text-align:right;max-width:60%">${subjects}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:10px;background:#FFF8F0;border-radius:10px;border:1.5px solid var(--border)">
+        <span style="font-weight:700;color:var(--muted);font-size:13px">Fee Status</span>
+        <span class="badge ${fee==='Paid'?'green':fee==='Pending'?'amber':'red'}">${fee}</span>
+      </div>
+    </div>`,
+    'Close',
+    null
+  );
+  document.getElementById('modalConfirmBtn').onclick=closeModalDirect;
+}
+
+// INIT
+buildSidebar('boss');
+renderStudents(students);
+buildRankings();
+renderFees();
+
+// CHARTS
+window.addEventListener('load',()=>{
+  const textColor='#888';
+
+  // REVENUE CHART
+  new Chart(document.getElementById('revenueChart'),{
+    type:'bar',
+    data:{
+      labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+      datasets:[{
+        label:'Revenue (RM)',
+        data:[39200,41500,38800,43000,45600,44200,47000,46800,48200,47600,48620,0],
+        backgroundColor:['#FF6B6B','#FF922B','#FFD93D','#00C9A7','#4DABF7','#9775FA','#FF6B6B','#FF922B','#FFD93D','#00C9A7','#4DABF7','#ccc'],
+        borderRadius:8
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{color:textColor,callback:v=>'RM '+v.toLocaleString()},grid:{color:'#F5EDE0'}},x:{ticks:{color:textColor},grid:{display:false}}}}
+  });
+
+  // ENROLMENT PIE
+  new Chart(document.getElementById('enrolPieChart'),{
+    type:'doughnut',
+    data:{
+      labels:['Mathematics','Science','English','BM','Add Maths','Physics'],
+      datasets:[{data:[62,52,61,55,38,29],backgroundColor:['#FF6B6B','#FFD93D','#00C9A7','#4DABF7','#9775FA','#FF922B'],borderWidth:3,borderColor:'#fff'}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:11,weight:'700'},color:textColor}}}}
+  });
+
+  // GRADE DIST CHART (teacher)
+  new Chart(document.getElementById('gradeDistChart'),{
+    type:'bar',
+    data:{
+      labels:['A+','A','A-','B+','B','C','D','E'],
+      datasets:[{label:'Students',data:[5,12,8,10,7,4,2,0],backgroundColor:['#00C9A7','#00C9A7','#4DABF7','#4DABF7','#FFD93D','#FF922B','#FF6B6B','#ccc'],borderRadius:8}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{color:textColor},grid:{color:'#F5EDE0'}},x:{ticks:{color:textColor},grid:{display:false}}}}
+  });
+
+  // MY GRADES RADAR (student)
+  new Chart(document.getElementById('myGradeChart'),{
+    type:'radar',
+    data:{
+      labels:['Maths','Physics','Chemistry','Biology','English','BM'],
+      datasets:[{label:'My Score',data:[92,78,85,88,89,82],backgroundColor:'rgba(255,107,107,0.15)',borderColor:'#FF6B6B',pointBackgroundColor:'#FFD93D',pointBorderColor:'#FF922B',borderWidth:2.5}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,scales:{r:{ticks:{display:false},grid:{color:'#F5EDE0'},pointLabels:{color:textColor,font:{size:11,weight:'700'}}}},plugins:{legend:{display:false}}}
+  });
+
+  // PARENT GRADE TREND
+  new Chart(document.getElementById('parentGradeChart'),{
+    type:'line',
+    data:{
+      labels:['Jan','Feb','Mar','Apr','May'],
+      datasets:[{label:'Ahmad Score',data:[79,81,83,84,87],borderColor:'#FF6B6B',backgroundColor:'rgba(255,107,107,0.1)',tension:0.4,fill:true,pointBackgroundColor:'#FFD93D',pointBorderColor:'#FF922B',pointRadius:6,borderWidth:2.5}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:60,max:100,ticks:{color:textColor},grid:{color:'#F5EDE0'}},x:{ticks:{color:textColor},grid:{display:false}}}}
+  });
+});
+</script>
+<!-- MODAL OVERLAY -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalBox">
+    <div class="modal-title" id="modalTitle"></div>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModalDirect()">Cancel</button>
+      <button class="btn-primary" id="modalConfirmBtn" onclick="modalConfirm()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+</body>
+</html>
